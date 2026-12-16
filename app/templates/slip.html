@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<style>
+  /* The Tamil face is carried with the app, so the slip looks the same on
+     every host instead of depending on the fonts an image happens to have. */
+  @font-face {
+    font-family: "Kooli Tamil";
+    src: url("fonts/NotoSansTamil-Regular.ttf");
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "Kooli Tamil";
+    src: url("fonts/NotoSansTamil-SemiBold.ttf");
+    font-weight: 600;
+    font-style: normal;
+  }
+
+  @page { size: A4; margin: 13mm 15mm 11mm 15mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Kooli Tamil", "Noto Sans Tamil", "Noto Sans", sans-serif;
+    font-size: 9.8pt;
+    line-height: 1.45;
+    color: #17191b;
+  }
+
+  .head { width: 100%; border-bottom: 1.2pt solid #17191b; padding-bottom: 5pt; margin-bottom: 8pt; }
+  .head td { vertical-align: bottom; }
+  .brand { font-family: "Kooli Tamil", "Noto Sans Tamil", serif; font-size: 14pt; font-weight: 600; }
+  .brand span {
+    display: block; font-family: "Noto Sans", sans-serif; font-size: 6.4pt;
+    letter-spacing: 1.6pt; color: #5c6166; text-transform: uppercase; margin-top: 1pt;
+  }
+  .doctitle { text-align: right; }
+  .doctitle b { font-size: 11pt; font-weight: 600; display: block; }
+  .doctitle span { font-size: 7.4pt; color: #5c6166; letter-spacing: .4pt; }
+
+  .ident { width: 100%; margin-bottom: 6pt; }
+  .ident td { padding: 2.2pt 0; vertical-align: top; }
+  .ident .k { color: #5c6166; width: 31%; font-size: 8.8pt; }
+  .ident .v { font-size: 9.9pt; }
+
+  h2 {
+    font-size: 8.9pt; font-weight: 600; letter-spacing: .45pt; text-transform: uppercase;
+    color: #0e5b56; margin: 11pt 0 4pt; padding-bottom: 2pt;
+    border-bottom: .5pt solid #dcd6c9;
+  }
+  h2 span { color: #8a8f95; font-weight: 400; letter-spacing: .3pt; text-transform: none; }
+
+  table.grid { width: 100%; border-collapse: collapse; }
+  table.grid td { padding: 2.8pt 0; vertical-align: top; border-bottom: .4pt solid #efeae0; }
+  table.grid td.k { color: #3f444a; width: 66%; }
+  table.grid td.v {
+    text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; width: 34%;
+  }
+  table.grid td.k small { color: #6d7278; font-size: 7.6pt; }
+  table.grid tr.total td {
+    border-top: .9pt solid #17191b; border-bottom: none; padding-top: 3.4pt; font-weight: 600;
+  }
+
+  .result { margin-top: 10pt; border: .9pt solid #17191b; padding: 6pt 9pt; }
+  .result table { width: 100%; }
+  .result td { vertical-align: middle; }
+  .result .lab { font-size: 7.8pt; color: #4a4f55; }
+  .result .big { font-size: 16pt; font-variant-numeric: tabular-nums; letter-spacing: -.3pt; }
+  .result .short { color: #8a3b00; }
+
+  .cite { margin-top: 10pt; font-size: 7.9pt; line-height: 1.48; color: #3c4147; }
+  .cite b { color: #17191b; }
+  .cite p { margin: 0 0 2.6pt; }
+
+  .foot {
+    margin-top: 7pt; border-top: .5pt solid #dcd6c9; padding-top: 4pt;
+    font-size: 7.6pt; line-height: 1.45; color: #5c6166;
+  }
+  .foot b { color: #17191b; }
+</style>
+</head>
+<body>
+
+<table class="head">
+  <tr>
+    <td><div class="brand">கூலிக் குரல்<span>Kooli Kural</span></div></td>
+    <td class="doctitle">
+      <b>ஊதிய ரசீது</b>
+      <span>Statutory minimum wage rate slip</span>
+    </td>
+  </tr>
+</table>
+
+<table class="ident">
+  <tr>
+    <td class="k">ரசீது எண் / Slip no.</td>
+    <td class="v">{{ slip.id }}</td>
+  </tr>
+  <tr>
+    <td class="k">வழங்கிய நாள் / Issued</td>
+    <td class="v">{{ date(slip.issued_at) }}</td>
+  </tr>
+  <tr>
+    <td class="k">வேலை வகை / Scheduled employment</td>
+    <td class="v">{{ p.employment_name_en }}</td>
+  </tr>
+  <tr>
+    <td class="k">பணி / Class of employee</td>
+    <td class="v">{{ p.job_class }}</td>
+  </tr>
+  <tr>
+    <td class="k">மண்டலம் / Zone</td>
+    <td class="v">{{ p.zone_label }} — {{ p.zone_definition }}</td>
+  </tr>
+  <tr>
+    <td class="k">நிறுவனம் / Employer</td>
+    <td class="v">{{ slip.employer or "சொல்லப்படவில்லை / not given" }}</td>
+  </tr>
+</table>
+
+<h2>1. சொல்லப்பட்ட வேலை <span>The week as described</span></h2>
+<table class="grid">
+  <tr>
+    <td class="k">வாரத்தில் வேலை செய்த மணி நேரம் / Hours worked</td>
+    <td class="v">{{ num(p.hours_week) }} மணி</td>
+  </tr>
+  <tr>
+    <td class="k">வேலை நாட்கள் / Days worked</td>
+    <td class="v">{{ num(p.days_worked) }}</td>
+  </tr>
+  <tr>
+    <td class="k">கொடுக்கப்பட்ட ஊதியம் / Rate paid</td>
+    <td class="v">
+      ₹{{ money(p.paid_amount) }}
+      {%- if p.paid_period == "day" %} ஒரு நாள் / per day
+      {%- elif p.paid_period == "week" %} ஒரு வாரம் / per week
+      {%- elif p.paid_period == "month" %} ஒரு மாதம் / per month
+      {%- else %} ஒரு மணி / per hour{% endif %}
+    </td>
+  </tr>
+  <tr>
+    <td class="k">இந்த வாரத்திற்கு கிடைத்தது / Paid for the week</td>
+    <td class="v"><b>₹{{ money(p.paid_weekly) }}</b></td>
+  </tr>
+</table>
+
+<h2>2. இந்த வாரத்தின் கணக்கு <span>The computation, line by line</span></h2>
+<table class="grid">
+  {% for line in p.lines %}
+  <tr {% if line.total %}class="total"{% endif %}>
+    <td class="k">
+      {{ line.label_ta }} <small>· {{ line.detail }}</small>
+    </td>
+    <td class="v">₹{{ money(line.amount) }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<div class="result">
+  <table>
+    <tr>
+      <td style="width:42%">
+        <div class="lab">சட்டப்படி குறைந்தபட்சம் / Statutory minimum</div>
+        <div class="big">₹{{ money(p.weekly_minimum) }}</div>
+      </td>
+      <td style="width:29%">
+        <div class="lab">கொடுத்தது / Paid</div>
+        <div class="big" style="font-size:11pt">₹{{ money(p.paid_weekly) }}</div>
+      </td>
+      <td style="width:29%; text-align:right">
+        <div class="lab">பற்றாக்குறை / Shortfall</div>
+        {% if has_shortfall %}
+        <div class="big short">₹{{ money(p.shortfall) }}</div>
+        {% else %}
+        <div class="big" style="font-size:11pt; color:#0e5b56">இல்லை / none</div>
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+</div>
+
+<div class="cite">
+  <p>
+    <b>ஊதியம் நிர்ணயிக்கும் அறிவிப்பு / Notification fixing the rate:</b>
+    {{ p.order.number }}, {{ p.order.department }}, dated {{ date(p.order.date) }}.
+    {{ p.order.gazette }}. In force from {{ date(p.order.effective_from) }}.
+  </p>
+  <p>
+    <b>அகவிலைப்படி / Dearness allowance:</b>
+    Statement No.{{ p.da.statement }}, {{ p.da.authority }}, dated {{ date(p.da.date) }},
+    payable with effect from {{ date(p.da.effective_from) }}. ₹{{ p.da.per_point }} a month
+    for each of the {{ p.da.points }} points by which the average Chennai consumer price
+    index for 2025 exceeds the base of {{ p.da.base_points }}:
+    {{ p.da.points }} × ₹{{ p.da.per_point }} = ₹{{ money(p.da.monthly) }} a month.
+  </p>
+  <p>
+    <b>முறை / Method:</b> monthly minimum ÷ 26 = daily rate, as the notification provides;
+    daily rate ÷ 8 = ordinary hourly rate; hours up to 48 in the week at the ordinary rate;
+    hours beyond 48 at twice the ordinary rate (Minimum Wages Act, 1948, section 14).
+  </p>
+</div>
+
+<div class="foot">
+  <b>இது ஒரு கணக்கீடு மட்டுமே, சட்ட ஆலோசனை அல்ல.</b>
+  This slip is a computation against the notification cited above. It is not legal advice and
+  it is not a ruling by any authority. The hours and the amount paid are as the worker described
+  them; the rate is the notified minimum for the class and zone shown. Issued by Kooli Kural on
+  {{ date(slip.issued_at) }}.
+</div>
+
+</body>
+</html>

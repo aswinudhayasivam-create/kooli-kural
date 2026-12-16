@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}கூலிக் குரல் — ஒரு குரல், ஒரு ரசீது{% endblock %}
+
+{% block content %}
+<section class="intro" id="intro">
+  <h1>உங்கள் வார வேலைக்குச் சட்டப்படி எவ்வளவு?</h1>
+  <p class="lede">
+    வேலை என்ன, ஒரு நாளைக்கு எவ்வளவு கொடுத்தார்கள், வாரத்தில் எத்தனை மணி நேரம்
+    வேலை செய்தீர்கள் — இதை ஒரே குரலில் சொல்லுங்கள். தமிழ் அல்லது ஆங்கிலம்.
+  </p>
+  <p class="lede en">Say the job, the rate you were paid and the hours you worked this week. One voice note is enough.</p>
+</section>
+
+<section class="card" id="step1">
+  <h2><span class="step">1</span> குரல் பதிவு <em>Record</em></h2>
+
+  <div class="langrow" role="group" aria-label="Language">
+    <button type="button" class="chip on" data-lang="ta-IN">தமிழ்</button>
+    <button type="button" class="chip" data-lang="en-IN">English</button>
+  </div>
+
+  <div class="microw">
+    <button type="button" id="mic" class="mic">
+      <span class="dot"></span>
+      <span class="label">பேசுங்கள்</span>
+      <span class="sub">Tap and speak</span>
+    </button>
+    <div class="micstate" id="micstate" aria-live="polite"></div>
+  </div>
+
+  <label class="field">
+    <span class="fl">நீங்கள் சொன்னது <em>What we heard</em></span>
+    <textarea id="transcript" rows="4" placeholder="உதாரணம்: நான் ஒரு கடையில் உதவியாளரா வேலை செய்றேன். நாளைக்கு 400 ரூபாய் கொடுத்தாங்க. இந்த வாரம் 60 மணி நேரம் வேலை செஞ்சேன்."></textarea>
+  </label>
+  <p class="hint">மைக் இல்லையென்றால், இங்கே தட்டச்சு செய்யலாம். <span class="en">No microphone? Type it here.</span></p>
+
+  <button type="button" id="tostep2" class="primary">அடுத்து <em>Continue</em></button>
+  <p class="err" id="err1" hidden></p>
+</section>
+
+<section class="card" id="step2" hidden>
+  <h2><span class="step">2</span> சரிபார்த்துத் திருத்துங்கள் <em>Check and correct</em></h2>
+  <p class="hint">கணக்குப் போடுவதற்கு முன் இந்த விவரங்களைப் பாருங்கள். தவறாக இருந்தால் மாற்றுங்கள்.</p>
+
+  <div class="readback" id="readback" hidden></div>
+
+  <div class="grid">
+    <label class="field">
+      <span class="fl">வேலை வகை <em>Employment</em></span>
+      <select id="f_employment"></select>
+    </label>
+
+    <label class="field">
+      <span class="fl">பணி <em>Job</em></span>
+      <select id="f_class"></select>
+    </label>
+
+    <label class="field">
+      <span class="fl">மண்டலம் <em>Zone</em></span>
+      <select id="f_zone"></select>
+    </label>
+
+    <label class="field">
+      <span class="fl">வாரத்தில் மணி நேரம் <em>Hours this week</em></span>
+      <input id="f_hours" type="number" inputmode="decimal" min="0" max="168" step="0.5">
+    </label>
+
+    <label class="field">
+      <span class="fl">வேலை நாட்கள் <em>Days worked</em></span>
+      <input id="f_days" type="number" inputmode="decimal" min="0" max="7" step="0.5">
+    </label>
+
+    <label class="field">
+      <span class="fl">கொடுத்த ஊதியம் <em>Amount paid</em></span>
+      <input id="f_paid" type="number" inputmode="decimal" min="0" step="1" placeholder="400">
+    </label>
+
+    <label class="field">
+      <span class="fl">எப்படி <em>Per</em></span>
+      <select id="f_period">
+        <option value="day">ஒரு நாள் / per day</option>
+        <option value="week">ஒரு வாரம் / per week</option>
+        <option value="month">ஒரு மாதம் / per month</option>
+        <option value="hour">ஒரு மணி / per hour</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span class="fl">நிறுவனம் <em>Employer</em> <span class="opt">விருப்பம்</span></span>
+      <input id="f_employer" type="text" maxlength="80" placeholder="கடை பெயர்">
+    </label>
+  </div>
+
+  <p class="hint" id="zonehint"></p>
+
+  <div class="actions">
+    <button type="button" id="compute" class="primary">கணக்கிடுங்கள் <em>Work out the minimum</em></button>
+    <button type="button" id="back1" class="quiet">பின்னால்</button>
+  </div>
+  <p class="err" id="err2" hidden></p>
+</section>
+
+<section class="card" id="step3" hidden>
+  <h2><span class="step">3</span> முடிவு <em>Result</em></h2>
+  <div id="result"></div>
+  <div class="actions">
+    <button type="button" id="mkslip" class="primary">ரசீதைப் பதிவிறக்குங்கள் <em>Download the rate slip</em></button>
+    <button type="button" id="edit" class="quiet">விவரங்களைத் திருத்து / Edit the details</button>
+    <button type="button" id="again" class="quiet">புதிதாக / Start again</button>
+  </div>
+  <p class="err" id="err3" hidden></p>
+</section>
+
+<script id="options" type="application/json">{{ options_json | safe }}</script>
+{% endblock %}
+
+{% block scripts %}<script src="/static/app.js"></script>{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}நிறுவனங்கள் — கூலிக் குரல்{% endblock %}
+
+{% block content %}
+<section class="intro">
+  <h1>நிறுவனங்கள் வாரியாக</h1>
+  <p class="lede">
+    எந்தெந்த நிறுவனத்தில் எத்தனை ரசீதுகள் வந்துள்ளன, எத்தனையில் பற்றாக்குறை இருந்தது —
+    எண்ணிக்கை மட்டும். பெயர் இல்லை, தொழிலாளர் விவரம் இல்லை.
+  </p>
+  <p class="lede en">
+    Counts only. An employer is shown as a short code derived from its name with a
+    secret salt, so the same employer groups together across slips without its name
+    ever being stored or displayed. No worker detail is kept in this view.
+  </p>
+</section>
+
+<section class="card">
+  <div class="summary">
+    <div>
+      <span class="k">ரசீதுகள் / Slips issued</span>
+      <span class="v">{{ data.total_slips }}</span>
+    </div>
+    <div class="{% if data.slips_with_shortfall %}short{% endif %}">
+      <span class="k">பற்றாக்குறை உள்ளவை / With a shortfall</span>
+      <span class="v">{{ data.slips_with_shortfall }}</span>
+    </div>
+    <div>
+      <span class="k">நிறுவனங்கள் / Employers</span>
+      <span class="v">{{ data.employers | length }}</span>
+    </div>
+  </div>
+
+  {% if data.employers %}
+  <div class="scroll">
+    <table class="rt">
+      <thead>
+        <tr>
+          <th>குறியீடு / Code</th>
+          <th class="num">ரசீது</th>
+          <th class="num">பற்றாக்குறை</th>
+          <th class="num">மொத்தம் ₹</th>
+          <th class="num">முதல்</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in data.employers %}
+        <tr>
+          <td>{{ e.employer_key }}</td>
+          <td class="num">{{ e.slips }}</td>
+          <td class="num">{{ e.with_shortfall }}</td>
+          <td class="num">{{ money(e.total_shortfall or 0) }}</td>
+          <td class="num">{{ e.first_seen[:10] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="head-note">
+    இன்னும் ரசீது இல்லை. நிறுவனத்தின் பெயரைப் போட்டு ரசீது எடுத்தால், இங்கே
+    எண்ணிக்கை தோன்றும்.
+    <span class="en">No slips yet. Once a slip is issued with an employer named, a count appears here.</span>
+  </p>
+  {% endif %}
+
+  <p class="cite">
+    ஒரு நிறுவனம் இரண்டு முறைக்கு மேல் தோன்றினால், அந்த இடத்தில் முறைதிரும்பல்
+    இருக்கலாம் என்பது இந்தப் பார்வையின் நோக்கம்.
+    <span class="en">The point of this view is to show an employer appearing more than once, without naming anyone.</span>
+  </p>
+</section>
+{% endblock %}

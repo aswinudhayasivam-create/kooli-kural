@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}கூலிக் குரல்{% endblock %}</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="/">
+      <span class="ta">கூலிக் குரல்</span>
+      <span class="en">KOOLI KURAL</span>
+    </a>
+    <nav>
+      <a href="/" {% if request.url.path == '/' %}class="on"{% endif %}>கணக்கு</a>
+      <a href="/rates" {% if request.url.path == '/rates' %}class="on"{% endif %}>ஊதியப் பட்டியல்</a>
+      <a href="/pattern" {% if request.url.path == '/pattern' %}class="on"{% endif %}>நிறுவனங்கள்</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="wrap foot">
+  <p>இந்தக் கருவி அரசு அறிவிப்பின் அடிப்படையில் கணக்குப் போடுகிறது. இது சட்ட ஆலோசனை அல்ல.</p>
+  <p class="en">This tool computes against a cited government notification. It is not legal advice.</p>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

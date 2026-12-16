@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}ஊதியப் பட்டியல் — கூலிக் குரல்{% endblock %}
+
+{% block content %}
+<section class="intro">
+  <h1>ஊதியப் பட்டியல்</h1>
+  <p class="lede">
+    இரண்டு வேலை வகைகள் மட்டும். ஒவ்வொரு ஊதியமும் அரசு அறிவிப்பிலிருந்து எடுக்கப்பட்டது.
+    எந்தெந்த அறிவிப்பு என்று கீழே எழுதப்பட்டுள்ளது.
+  </p>
+  <p class="lede en">Two scheduled employments, entered from the notifications named below. Nothing here is estimated.</p>
+</section>
+
+{% for block in table %}
+{% set emp = block.emp %}
+<section class="card">
+  <h2>{{ emp.name_ta }} <em>{{ emp.name_en }}</em></h2>
+
+  <p class="head-note">
+    <strong>{{ emp.order_no }}</strong>, {{ emp.order_dept }}, {{ emp.order_date }}.
+    {{ emp.gazette }}. அமலுக்கு வந்த நாள் {{ emp.effective_from }}.
+  </p>
+  <p class="head-note">
+    அகவிலைப்படி: <strong>{{ emp.da_statement }}</strong> ({{ emp.da_date }}, அமல் {{ emp.da_effective }}) —
+    ஒரு புள்ளிக்கு ₹{{ emp.da_per_point }} × {{ emp.da_points }} புள்ளிகள் = <strong>₹{{ money(emp.da_monthly) }}</strong> ஒரு மாதம்.
+    <span class="en">The dearness allowance is added to every basic rate below.</span>
+  </p>
+
+  <div class="scroll">
+    <table class="rt">
+      <thead>
+        <tr>
+          <th>பணி / Class</th>
+          {% for z in block.zones %}<th class="num">{{ z.code }}</th>{% endfor %}
+          <th class="num">Total ({{ block.zones[0].code }})</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in block.rows %}
+        <tr>
+          <td>{{ row.name_en }}{% if row.name_ta %}<span class="ta">{{ row.name_ta }}</span>{% endif %}</td>
+          {% for z in block.zones %}
+          <td class="num">{{ money(row.basic[z.code]) }}</td>
+          {% endfor %}
+          <td class="num">{{ money(row.basic[block.zones[0].code]|float + emp.da_monthly|float) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="head-note" style="margin-top:16px">
+    மண்டலங்கள்:
+    {% for z in block.zones %}{{ z.label }} — {{ z.definition }}{% if not loop.last %}; {% endif %}{% endfor %}.
+  </p>
+  <p class="head-note">
+    ஒரு நாள் ஊதியம் = மாத ஊதியம் ÷ 26. மூல ஆவணம்:
+    <a href="{{ emp.source_url }}" rel="noopener">{{ emp.source_url }}</a>
+  </p>
+</section>
+{% endfor %}
+
+<section class="card">
+  <h2>இதில் இல்லாதவை <em>What is not here</em></h2>
+  <p class="head-note">
+    தமிழ்நாட்டில் 70க்கும் மேற்பட்ட வேலை வகைகள் அறிவிக்கப்பட்டுள்ளன. இந்த மாதிரியில்
+    இரண்டு மட்டுமே உள்ளன: கடைகள் மற்றும் வணிக நிறுவனங்கள், பாதுகாப்புக் காவலர் பணி.
+    கடைகள் பட்டியலில் 50 பொதுப் பணிகளும், சில சிறப்புப் பணிகளும் உள்ளன; மீதமுள்ள
+    சிறப்புப் பணிகள் இன்னும் சேர்க்கப்படவில்லை.
+  </p>
+  <p class="head-note en">
+    Tamil Nadu notifies minimum wages for more than seventy scheduled employments.
+    This prototype carries two. Within shops, all fifty general categories and the
+    special categories read from the Gazette are entered; the remaining special
+    categories of that schedule are not entered yet. Nothing has been invented to
+    fill the gap.
+  </p>
+</section>
+{% endblock %}
