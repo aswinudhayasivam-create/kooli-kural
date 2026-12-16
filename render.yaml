@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: kooli-kural
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DB_PATH
+        value: /app/data/koolikural.db
