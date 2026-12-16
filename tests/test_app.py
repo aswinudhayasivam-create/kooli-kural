@@ -227,6 +227,50 @@ def test_missing_numbers_stay_missing():
     assert u["paid_amount"] is None
 
 
+def test_reads_tamil_numerals_written_as_words():
+    u = matcher.understand(
+        "நான் கடையில் வேலை செய்றேன். அறுபது மணி நேரம் வேலை செஞ்சேன். "
+        "நாளைக்கு நானூறு ரூபாய் கொடுத்தாங்க."
+    )
+    assert u["hours_week"] == Decimal("60")
+    assert u["paid_amount"] == Decimal("400")
+    assert u["paid_period"] == "day"
+
+
+def test_security_guard_with_overtime():
+    c = compute.compute_week(
+        basic_monthly=Decimal("9915.00"),
+        da_monthly=Decimal("10248.00"),
+        hours_week=Decimal("72"),
+        days_worked=Decimal("6"),
+        paid_amount=Decimal("22000"),
+        paid_period="month",
+    )
+    assert c.overtime_hours == Decimal("24")
+    assert c.ordinary_amount == Decimal("4653.12")
+    assert c.overtime_amount == Decimal("4653.12")
+    assert c.weekly_minimum == Decimal("9306.24")
+
+
+def test_hourly_paid_rate():
+    c = compute.compute_week(
+        basic_monthly=Decimal("6691.00"),
+        da_monthly=Decimal("7353.00"),
+        hours_week=Decimal("50"),
+        days_worked=Decimal("6"),
+        paid_amount=Decimal("60"),
+        paid_period="hour",
+    )
+    assert c.paid_weekly == Decimal("3000.00")
+    assert c.weekly_minimum == Decimal("3511.04")
+
+
+def test_zone_d_totals():
+    shops = rates_data.SHOPS
+    assert rates_data.total_monthly(shops, "Shop Assistant", "D") == Decimal("13823.00")
+    assert rates_data.total_monthly(shops, "Manager", "D") == Decimal("14567.00")
+
+
 # --------------------------------------------------------------------------
 # The app
 # --------------------------------------------------------------------------
@@ -292,6 +336,18 @@ def test_slip_url_needs_its_token(client):
     url = r.json()["url"]
     slip_id = url.split("/")[2]
     assert client.get(f"/s/{slip_id}/wrong-token").status_code == 404
+
+
+def test_pattern_groups_one_employer_written_two_ways(client):
+    before = len(db.pattern()["employers"])
+    for name in ("Sri Balaji Stores", "  sri   balaji stores "):
+        client.post("/api/slip", json={
+            "employment": "shops", "job_class": "Helper", "zone": "B",
+            "hours_week": "50", "days_worked": "6", "paid_amount": "350",
+            "paid_period": "day", "employer": name,
+        })
+    after = len(db.pattern()["employers"])
+    assert after == before + 1
 
 
 def test_pattern_shows_counts_not_names(client):

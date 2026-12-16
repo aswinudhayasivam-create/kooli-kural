@@ -71,6 +71,11 @@ prints 6691.00 — and it is reproduced as printed.
 Hours up to 48 are paid at the ordinary rate, so a worker who worked fewer than 48
 hours is owed the pro-rata amount for the hours actually worked.
 
+The eight-hour day and the 48-hour week are the prototype's assumption for both
+employments. A particular establishment may run different hours under its own
+rules, and a security agency's shifts usually are longer; the slip states the
+method it used, so the basis is on the page rather than implied.
+
 The hourly rate is rounded to the paise and the line amounts are worked out from
 that rounded figure, so the lines on the slip add up to the total on the slip when
 a worker checks it with a calculator.

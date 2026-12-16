@@ -53,10 +53,12 @@ def index(request: Request):
                 "short_ta": emp["short_ta"],
                 "zones": db.zones(emp["code"]),
                 "classes": [
-                    {"name_en": c["name_en"], "name_ta": c["name_ta"]}
+                    {"name_en": c["name_en"], "name_ta": c["name_ta"], "rates": c["basic"]}
                     for c in db.classes(emp["code"])
                 ],
                 "da_monthly": emp["da_monthly"],
+                "order_no": emp["order_no"],
+                "order_date": emp["order_date"],
             }
         )
     return templates.TemplateResponse(

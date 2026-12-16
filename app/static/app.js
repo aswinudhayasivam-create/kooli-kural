@@ -97,17 +97,37 @@
     zoneHint();
   }
 
+  function selectedClass() {
+    var emp = employment($("f_employment").value);
+    var name = $("f_class").value;
+    for (var i = 0; i < emp.classes.length; i++) {
+      if (emp.classes[i].name_en === name) {
+        return { emp: emp, cls: emp.classes[i] };
+      }
+    }
+    return null;
+  }
+
+  /* The rate for the class and zone picked, with the notification it comes
+     from. This is the "rate lookup that shows its citation" the deck promises. */
   function zoneHint() {
     var emp = employment($("f_employment").value);
     var z = $("f_zone").value;
     var row = null;
     emp.zones.forEach(function (x) { if (x.code === z) { row = x; } });
-    var da = Number(emp.da_monthly);
-    $("zonehint").innerHTML = row
-      ? "மண்டலம்: " + row.definition + ". அகவிலைப்படி ₹" + rupees(da) +
-        " ஒரு மாதத்திற்கு இதில் சேரும். <span class=\"en\">Dearness allowance ₹" +
-        rupees(da) + " a month is added to the basic rate.</span>"
-      : "";
+    var picked = selectedClass();
+    var html = "";
+    if (row) {
+      html += "மண்டலம்: " + row.definition + ".";
+    }
+    if (picked && picked.cls.rates[z]) {
+      var basic = Number(picked.cls.rates[z]);
+      var da = Number(emp.da_monthly);
+      html += " <strong>" + picked.cls.name_en + "</strong> — அடிப்படை ₹" + rupees(basic) +
+        " + அகவிலைப்படி ₹" + rupees(da) + " = மாதம் <strong>₹" + rupees(basic + da) +
+        "</strong>. <span class=\"en\">" + emp.order_no + ".</span>";
+    }
+    $("zonehint").innerHTML = html;
   }
 
   // ---- step 1: the note ------------------------------------------------
@@ -211,6 +231,7 @@
 
   $("transcript").addEventListener("input", function () {
     state.text = $("transcript").value.trim();
+    if (!listening) { setMicState(""); }
   });
 
   // ---- step 2: read it back -------------------------------------------
@@ -298,6 +319,7 @@
     fillZones(this.value, "");
   });
   $("f_zone").addEventListener("change", zoneHint);
+  $("f_class").addEventListener("change", zoneHint);
 
   $("tostep2").addEventListener("click", function () {
     var text = $("transcript").value.trim();

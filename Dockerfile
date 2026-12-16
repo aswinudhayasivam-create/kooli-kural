@@ -4,8 +4,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DB_PATH=/app/data/koolikural.db
 
-# WeasyPrint needs Pango and its friends at run time; the Tamil and Latin
-# fonts are what make the slip readable in Tamil.
+# WeasyPrint needs Pango and its friends at run time. The slip's Tamil face is
+# carried in app/templates/fonts, so it does not depend on the image's fonts.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libpango-1.0-0 \
         libpangoft2-1.0-0 \
@@ -15,8 +15,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libffi8 \
         shared-mime-info \
         fonts-noto-core \
-        fonts-noto-ui-core \
-        fonts-taml \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
